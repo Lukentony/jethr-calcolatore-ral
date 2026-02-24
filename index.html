@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jet HR - Calcolatore Netto</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
+        <h1 class="text-2xl font-bold text-gray-800 mb-6">Calcolatore RAL</h1>
+        
+        <div class="space-y-4">
+            <div>
+                <label for="ral" class="block text-sm font-medium text-gray-700 mb-1">RAL (€)</label>
+                <input type="number" id="ral" class="w-full border border-gray-300 rounded-md p-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <div>
+                <label for="mensilita" class="block text-sm font-medium text-gray-700 mb-1">Mensilità</label>
+                <select id="mensilita" class="w-full border border-gray-300 rounded-md p-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="12">12 mesi</option>
+                    <option value="13" selected>13 mesi</option>
+                    <option value="14">14 mesi</option>
+                </select>
+            </div>
+
+            <button id="calcola" class="w-full bg-blue-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-blue-700 transition duration-200">
+                Calcola Netto
+            </button>
+        </div>
+
+        <div id="risultato" class="mt-8 hidden border-t pt-6">
+            <div class="mb-4">
+                <p class="text-sm text-gray-500">Netto Mensile</p>
+                <p class="text-3xl font-bold text-green-600">€ <span id="netto-mensile">0.00</span></p>
+            </div>
+            
+            <div class="mb-6">
+                <p class="text-sm text-gray-500">Netto Annuale</p>
+                <p class="text-xl font-semibold text-gray-800">€ <span id="netto-annuale">0.00</span></p>
+            </div>
+
+            <h3 class="text-sm font-semibold text-gray-700 mb-2">Dettaglio trattenute stimate</h3>
+            <div class="space-y-2 text-sm text-gray-600 bg-gray-50 p-3 rounded-md">
+                <div class="flex justify-between">
+                    <span>Contributi INPS (9,19%)</span>
+                    <span>€ <span id="quota-inps">0.00</span></span>
+                </div>
+                <div class="flex justify-between">
+                    <span>IRPEF Netta</span>
+                    <span>€ <span id="quota-irpef">0.00</span></span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Addizionali Locali (stima)</span>
+                    <span>€ <span id="quota-addizionali">0.00</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('calcola').addEventListener('click', function() {
+            const ral = parseFloat(document.getElementById('ral').value);
+            const mensilita = parseInt(document.getElementById('mensilita').value);
+            
+            if (isNaN(ral) || ral <= 0) return;
+
+            const inps = ral * 0.0919;
+            const imponibile = ral - inps;
+
+            let irpefLorda = 0;
+            if (imponibile <= 28000) {
+                irpefLorda = imponibile * 0.23;
+            } else if (imponibile <= 50000) {
+                irpefLorda = (28000 * 0.23) + ((imponibile - 28000) * 0.33);
+            } else {
+                irpefLorda = (28000 * 0.23) + (22000 * 0.33) + ((imponibile - 50000) * 0.43);
+            }
+
+            let detrazioni = 0;
+            if (ral <= 15000) {
+                detrazioni = 1955;
+            } else if (ral <= 28000) {
+                detrazioni = 1910 + 1190 * ((28000 - ral) / 13000);
+            } else if (ral <= 50000) {
+                detrazioni = 1910 * ((50000 - ral) / 22000);
+            }
+
+            let irpefNetta = irpefLorda - detrazioni;
+            if (irpefNetta < 0) irpefNetta = 0;
+
+            const addizionali = imponibile * 0.02;
+
+            const nettoAnnuale = imponibile - irpefNetta - addizionali;
+            const nettoMensile = nettoAnnuale / mensilita;
+
+            document.getElementById('netto-mensile').textContent = nettoMensile.toFixed(2);
+            document.getElementById('netto-annuale').textContent = nettoAnnuale.toFixed(2);
+            document.getElementById('quota-inps').textContent = inps.toFixed(2);
+            document.getElementById('quota-irpef').textContent = irpefNetta.toFixed(2);
+            document.getElementById('quota-addizionali').textContent = addizionali.toFixed(2);
+
+            document.getElementById('risultato').classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
